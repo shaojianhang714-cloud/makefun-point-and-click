@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momo and the Midnight Dumpling Stall</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0e1120; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #f7efe0;
+    display: flex; justify-content: center;
+  }
+  #app { width: 1280px; max-width: 100vw; }
+  header {
+    height: 48px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; background: #171a2e; border-bottom: 2px solid #c9a86a;
+  }
+  header h1 { font-size: 21px; margin: 0; letter-spacing: 1px; font-weight: normal; }
+  header .goal { font-size: 15px; color: #cbb89a; }
+  header .goal b { color: #ffd76a; font-weight: normal; }
+  #scene { position: relative; width: 1280px; max-width: 100vw; aspect-ratio: 16 / 9; overflow: hidden; background: #141c38; }
+  #scene svg { display: block; width: 100%; height: 100%; }
+  #art, #hotspots { position: absolute; inset: 0; }
+  #art { z-index: 0; }
+  #hotspots { z-index: 2; }
+  .hotspot {
+    position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer;
+  }
+  .hotspot .ring {
+    position: absolute; inset: 6px; border: 3px dashed rgba(255, 215, 106, 0.95);
+    border-radius: 50%; animation: pulse 2.2s ease-in-out infinite;
+  }
+  .hotspot:hover .ring, .hotspot:focus-visible .ring { border-style: solid; background: rgba(255, 215, 106, 0.14); }
+  .hotspot .tag {
+    position: absolute; left: 50%; top: -8px; transform: translate(-50%, -100%);
+    background: rgba(20, 16, 32, 0.92); color: #ffd76a; font-size: 15px;
+    font-family: Georgia, serif; padding: 3px 10px; border-radius: 12px;
+    border: 1px solid #c9a86a; white-space: nowrap;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+  .steam path { animation: rise 3s ease-in-out infinite; }
+  .steam path:nth-child(2) { animation-delay: 1.2s; }
+  @keyframes rise { 0% { opacity: 0.15; } 50% { opacity: 0.8; } 100% { opacity: 0.15; } }
+  .tail { animation: sway 2.6s ease-in-out infinite; transform-origin: 1185px 540px; }
+  @keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+  #dialogue {
+    min-height: 60px; display: flex; align-items: center; gap: 12px;
+    padding: 10px 18px; background: #1d2138; border-top: 2px solid #c9a86a; font-size: 19px; line-height: 1.35;
+  }
+  #dialogue .who { color: #ffd76a; white-space: nowrap; }
+  #inventory {
+    min-height: 72px; display: flex; align-items: center; gap: 10px;
+    padding: 8px 18px; background: #14172a; border-top: 1px solid #3a2f5e;
+  }
+  #inventory .label { font-size: 14px; color: #cbb89a; text-transform: uppercase; letter-spacing: 2px; margin-right: 4px; }
+  #slots { display: flex; gap: 10px; align-items: center; }
+  .slot {
+    display: flex; align-items: center; gap: 8px; min-width: 150px;
+    background: #252b45; border: 2px solid #4a5578; border-radius: 10px;
+    padding: 8px 12px; font-size: 16px; color: #f7efe0; cursor: pointer; font-family: Georgia, serif;
+  }
+  .slot:hover { border-color: #ffd76a; }
+  .slot.selected { border-color: #ffd76a; background: #3a2f1c; box-shadow: 0 0 0 2px #ffd76a inset; }
+  .slot .icon { font-size: 22px; }
+  .slot .key { margin-left: auto; font-size: 12px; color: #8b93a3; }
+  #win {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(20, 12, 4, 0.45); z-index: 5;
+  }
+  #win.show { display: flex; }
+  #win .card {
+    background: #241a10; border: 3px solid #ffd76a; border-radius: 16px;
+    padding: 28px 40px; text-align: center; max-width: 620px;
+  }
+  #win h2 { margin: 0 0 10px; font-size: 30px; color: #ffd76a; font-weight: normal; }
+  #win p { margin: 0 0 18px; font-size: 18px; line-height: 1.5; }
+  #win button {
+    font-family: Georgia, serif; font-size: 18px; padding: 10px 26px; cursor: pointer;
+    background: #c8442c; color: #fff; border: 0; border-radius: 10px;
+  }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hint { font-size: 13px; color: #8b93a3; margin-left: auto; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🥟 Momo and the Midnight Dumpling Stall</h1>
+    <p class="goal">Goal: light the paper lantern before the market opens</p>
+  </header>
+  <div id="scene">
+    <div id="art"></div>
+    <div id="hotspots"></div>
+    <div id="win">
+      <div class="card">
+        <h2>The stall glows — the night market is open!</h2>
+        <p>Momo’s lantern burns gold over the whole street, the cat is full, and the first customers are already queuing for dumplings.</p>
+        <button id="again" type="button">Play again</button>
+      </div>
+    </div>
+  </div>
+  <div id="dialogue"><span class="who">Momo ▸</span><span id="line"></span></div>
+  <div id="inventory"><span class="label">Inventory</span><span id="slots"></span><span class="hint">Click an item to hold it, then click a hotspot · keys 1–4 select items</span></div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
